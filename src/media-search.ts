@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { resolveMemorySearchConfig, resolveAgentWorkspaceDir } from "openclaw/plugin-sdk/memory-core-host-engine-foundation";
-import { cosineSimilarity, decodeMemoryEmbedding, openOpenClawAgentDatabaseReadOnly } from "openclaw/plugin-sdk/memory-core-host-engine-knn";
+import { decodeMemoryEmbedding, openOpenClawAgentDatabaseReadOnly } from "openclaw/plugin-sdk/memory-core-host-engine-knn";
 import { MEMORY_INDEX_CHUNKS_TABLE } from "openclaw/plugin-sdk/memory-core-host-engine-storage";
 
 export const TOOL_NAME = "multimodal_media_search";
@@ -14,6 +14,22 @@ export type MediaHit = { path: string; kind: MediaKind; score: number };
 
 export const kindOf = (p: string): MediaKind | undefined =>
   IMAGE_EXT.test(p) ? "image" : AUDIO_EXT.test(p) ? "audio" : undefined;
+
+function cosineSimilarity(a: number[], b: number[]): number {
+  const len = Math.min(a.length, b.length);
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < len; i += 1) {
+    const av = a[i] ?? 0;
+    const bv = b[i] ?? 0;
+    dot += av * bv;
+    normA += av * av;
+    normB += bv * bv;
+  }
+  if (normA === 0 || normB === 0) return 0;
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
 
 /** Rank media vectors against a query vector. Pure, so it is unit-testable. */
 export function rankMedia(

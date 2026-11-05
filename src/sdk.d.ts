@@ -35,7 +35,6 @@ declare module "openclaw/plugin-sdk/memory-core-host-engine-foundation" {
 }
 
 declare module "openclaw/plugin-sdk/memory-core-host-engine-knn" {
-  export function cosineSimilarity(a: number[], b: number[]): number;
   export function decodeMemoryEmbedding(bytes: Uint8Array): number[];
   export function openOpenClawAgentDatabaseReadOnly(options: { agentId: string }):
     | { found: false; reason: string }
